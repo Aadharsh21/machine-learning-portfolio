@@ -5,7 +5,7 @@
  * results anywhere in this app: call these functions.
  */
 export const ENGINE_URL =
-  "https://cdn.jsdelivr.net/gh/Aadharsh21/ML-Projects@7bdde3e2bdc0bf75789899cae6b61c46d83e642d/web/dist/index.js";
+  "https://cdn.jsdelivr.net/gh/Aadharsh21/ML-Projects@b309d9251c27fdbe7e4248dbf5d2ebd716c6315d/web/dist/index.js";
 export const REPO_URL = "https://github.com/Aadharsh21/ML-Projects";
 
 let pending: Promise<Engine> | null = null;
