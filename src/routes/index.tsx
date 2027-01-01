@@ -109,7 +109,7 @@ function Home() {
                 onMouseEnter={warmEngine}
                 onFocus={warmEngine}
                 onTouchStart={warmEngine}
-                className="group relative grid grid-cols-1 gap-x-8 gap-y-5 py-8 transition-colors duration-150 hover:bg-surface focus-visible:bg-surface md:grid-cols-[3.5rem_minmax(0,1.1fr)_minmax(0,1.6fr)_2.75rem] md:items-start md:px-3"
+                className="group relative grid grid-cols-1 gap-x-8 gap-y-5 py-8 transition-colors duration-150 hover:bg-surface focus-visible:bg-surface md:grid-cols-[3rem_minmax(0,1fr)_minmax(0,1.9fr)_2.75rem] md:items-start md:px-3"
               >
                 <span className="flex items-center gap-3 md:block md:pt-3">
                   <span className={`block h-1 w-8 rounded-full ${ACCENT_BG[p.accent]}`} />
@@ -139,7 +139,7 @@ function Home() {
                         <span className="reveal-line">
                           <span
                             className={
-                              "font-condensed tabular text-4xl leading-none text-ink sm:text-5xl"
+                              "font-condensed tabular text-4xl leading-none text-ink xl:text-5xl"
                             }
                             style={{ animationDelay: `${600 + i * 110 + j * 60}ms` }}
                           >
