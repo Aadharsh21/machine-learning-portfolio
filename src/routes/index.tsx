@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowDown, ArrowRight, ShieldCheck } from "lucide-react";
-import { Fragment } from "react";
-import { ACCENT_BORDER } from "@/components/site/accent";
-import { PageIntro } from "@/components/site/PageIntro";
-import { PROJECTS, pageHead } from "@/lib/site";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ACCENT_BG } from "@/components/site/accent";
+import { loadEngine, REPO_URL } from "@/lib/engine";
+import { PROJECTS, pageHead, PROFILE_URL } from "@/lib/site";
 import { warmEngine } from "@/lib/warm";
 
 const LEDE =
@@ -14,99 +14,227 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const STEPS = [
-  "Public datasets",
-  "Python training and evaluation",
-  "Models exported as JSON",
-  "TypeScript engine",
-  "Your browser",
+const LINEAGE = [
+  { step: "Public datasets", note: "Kaggle and UCI" },
+  { step: "Train and grade in Python", note: "time splits, real base rates" },
+  { step: "Export as JSON", note: "trees, weights, reference results" },
+  { step: "TypeScript engine", note: "no dependencies" },
+  { step: "Your browser", note: "nothing sent to a server" },
 ];
+
+/** Loads the real engine once the page is idle, so the pill reports what actually happened. */
+function EngineStatus() {
+  const [state, setState] = useState<{ kind: "idle" | "ready" | "failed"; version?: string }>({
+    kind: "idle",
+  });
+  useEffect(() => {
+    let live = true;
+    const start = () =>
+      loadEngine()
+        .then((e) => live && setState({ kind: "ready", version: e.VERSION }))
+        .catch(() => live && setState({ kind: "failed" }));
+    const ric = (window as { requestIdleCallback?: (cb: () => void) => number })
+      .requestIdleCallback;
+    const id = ric ? ric(start) : window.setTimeout(start, 600);
+    return () => {
+      live = false;
+      if (!ric) window.clearTimeout(id);
+    };
+  }, []);
+  const label =
+    state.kind === "ready"
+      ? `Engine ${state.version} loaded in this browser`
+      : state.kind === "failed"
+        ? "The engine could not load here"
+        : "Loading the engine in your browser";
+  return (
+    <p
+      className="inline-flex items-center gap-2 rounded-full border border-rule-strong px-3 py-1.5 text-sm text-ink-2"
+      role="status"
+    >
+      <span
+        aria-hidden
+        className={`h-2 w-2 rounded-full ${
+          state.kind === "ready"
+            ? "bg-insurance"
+            : state.kind === "failed"
+              ? "bg-critical"
+              : "animate-pulse bg-ink-3 motion-reduce:animate-none"
+        }`}
+      />
+      {label}
+    </p>
+  );
+}
 
 function Home() {
   return (
     <main className="page-wrap">
-      <PageIntro title="Machine learning projects" lede={LEDE} />
+      <section className="pt-14 pb-12 sm:pt-20 sm:pb-16">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <EngineStatus />
+        </div>
+        <h1 className="mt-8 font-condensed text-5xl leading-[0.98] text-ink sm:text-7xl lg:text-[5.5rem]">
+          <span className="reveal-line">
+            <span style={{ animationDelay: "40ms" }}>My first ML notebooks,</span>
+          </span>
+          <span className="reveal-line">
+            <span style={{ animationDelay: "140ms" }} className="text-ink-3">
+              rebuilt and graded for real.
+            </span>
+          </span>
+        </h1>
+        <p
+          className="rise mt-7 max-w-2xl font-serif text-xl leading-relaxed text-ink-2 sm:text-2xl"
+          style={{ animationDelay: "260ms" }}
+        >
+          {LEDE}
+        </p>
+      </section>
 
-      <section aria-labelledby="projects-h" className="border-t border-rule pt-10">
-        <h2 id="projects-h" className="sr-only">
-          Projects
-        </h2>
-        <ul className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {PROJECTS.map((p) => (
-            <li
-              key={p.slug}
-              className={`flex flex-col rounded-lg border border-rule border-t-2 ${ACCENT_BORDER[p.accent]} bg-page p-6`}
-              onMouseEnter={warmEngine}
-              onFocus={warmEngine}
-              onTouchStart={warmEngine}
-            >
-              <h3 className="font-condensed text-3xl text-ink">{p.title}</h3>
-              <p className="mt-2 font-serif text-lg text-ink-2">{p.question}</p>
-              <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {p.facts.map((f) => (
-                  <div key={f.label}>
-                    <dt className="text-sm text-ink-3">{f.label}</dt>
-                    <dd className="tabular mt-1 text-ink">
-                      <span className="text-ink-3">{f.from}</span>
-                      <ArrowRight
-                        className="mx-1.5 inline h-3.5 w-3.5 text-ink-3"
-                        aria-label="to"
-                      />
-                      <span className="font-condensed text-2xl">{f.value}</span>
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+      <section aria-labelledby="regrade-h" className="border-t border-ink">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 py-4">
+          <h2 id="regrade-h" className="text-sm font-semibold tracking-wide text-ink uppercase">
+            The regrade
+          </h2>
+          <p className="text-sm text-ink-3">
+            First version <span aria-hidden>→</span> rebuilt version
+          </p>
+        </div>
+        <ol>
+          {PROJECTS.map((p, i) => (
+            <li key={p.slug} className="border-t border-rule">
               <Link
                 to={p.path}
-                className="mt-auto inline-flex min-h-11 items-center gap-1.5 self-start pt-6 text-sm font-semibold text-ink underline-offset-4 hover:underline"
+                onMouseEnter={warmEngine}
+                onFocus={warmEngine}
+                onTouchStart={warmEngine}
+                className="group relative grid grid-cols-1 gap-x-8 gap-y-5 py-8 transition-colors duration-150 hover:bg-surface focus-visible:bg-surface md:grid-cols-[3.5rem_minmax(0,1.1fr)_minmax(0,1.6fr)_2.75rem] md:items-start md:px-3"
               >
-                Open the model <ArrowRight className="h-4 w-4" aria-hidden />
+                <span className="flex items-center gap-3 md:block md:pt-3">
+                  <span className={`block h-1 w-8 rounded-full ${ACCENT_BG[p.accent]}`} />
+                  <span className="tabular mt-0 text-sm text-ink-3 md:mt-3 md:block">0{i + 1}</span>
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-condensed text-3xl text-ink sm:text-4xl">
+                    {p.title}
+                  </span>
+                  <span className="mt-2 block font-serif text-lg leading-snug text-ink-2">
+                    {p.question}
+                  </span>
+                </span>
+                <span className="grid min-w-0 grid-cols-2 gap-5">
+                  {p.facts.map((f, j) => (
+                    <span key={f.label} className="min-w-0">
+                      <span className="flex flex-wrap items-baseline gap-x-3">
+                        <span className="tabular relative text-lg text-ink-3">
+                          <span className="sr-only">from </span>
+                          {f.from}
+                          <span
+                            aria-hidden
+                            className="strike absolute inset-x-[-2px] top-1/2 h-[2px] bg-ink-3"
+                            style={{ animationDelay: `${420 + i * 110 + j * 60}ms` }}
+                          />
+                        </span>
+                        <span className="reveal-line">
+                          <span
+                            className={
+                              "font-condensed tabular text-4xl leading-none text-ink sm:text-5xl"
+                            }
+                            style={{ animationDelay: `${600 + i * 110 + j * 60}ms` }}
+                          >
+                            <span className="sr-only">to </span>
+                            {f.value}
+                          </span>
+                        </span>
+                      </span>
+                      <span className="mt-2 block text-sm text-ink-3">{f.label}</span>
+                    </span>
+                  ))}
+                </span>
+                <span
+                  aria-hidden
+                  className="hidden h-11 w-11 items-center self-center justify-center rounded-full border border-rule-strong text-ink transition-transform duration-150 ease-out group-hover:translate-x-1 md:flex"
+                >
+                  <ArrowRight className="h-4 w-4" />
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink md:hidden">
+                  Open the model <ArrowRight className="h-4 w-4" aria-hidden />
+                </span>
               </Link>
             </li>
           ))}
-        </ul>
+        </ol>
       </section>
 
-      <section aria-labelledby="fit-h" className="mt-16 border-t border-rule pt-10">
-        <h2 id="fit-h" className="font-condensed text-3xl text-ink">
-          How it fits together
-        </h2>
-        <ol className="mt-8 flex flex-col items-stretch gap-2 md:flex-row md:items-center">
-          {STEPS.map((s, i) => (
-            <Fragment key={s}>
-              <li className="flex flex-1 items-center justify-center rounded-sm border border-rule-strong bg-surface px-3 py-4 text-center text-sm font-medium text-ink">
-                {s}
-              </li>
-              {i < STEPS.length - 1 && (
-                <li aria-hidden className="flex justify-center text-ink-3">
-                  <ArrowDown className="h-4 w-4 md:hidden" />
-                  <ArrowRight className="hidden h-4 w-4 md:block" />
-                </li>
-              )}
-            </Fragment>
-          ))}
-        </ol>
-        <p className="mt-6 max-w-3xl font-serif text-lg text-ink-2">
-          The browser engine reproduces the Python models: the same probabilities to within 1e-9 and
-          the same explanations to within 1e-8.
-        </p>
-        <div className="mt-8 flex flex-col gap-3 rounded-lg border border-rule bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-ink-2" aria-hidden />
-            <div>
-              <p className="font-semibold text-ink">Check it yourself</p>
-              <p className="text-sm text-ink-2">
-                Run the Python reference results again in this browser and compare.
-              </p>
-            </div>
+      <section aria-labelledby="fit-h" className="mt-20 border-t border-ink pt-10">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+          <div>
+            <h2 id="fit-h" className="font-condensed text-4xl text-ink">
+              Nothing here runs on a server
+            </h2>
+            <p className="mt-4 max-w-xl font-serif text-lg leading-relaxed text-ink-2">
+              The browser engine reproduces the Python models: the same probabilities to within{" "}
+              <span className="whitespace-nowrap">1e-9</span> and the same explanations to within{" "}
+              <span className="whitespace-nowrap">1e-8</span>. Every number on these pages is
+              computed on your machine.
+            </p>
+            <Link
+              to="/how-it-works"
+              onMouseEnter={warmEngine}
+              onFocus={warmEngine}
+              className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-sm bg-ink px-4 py-2 text-sm font-semibold text-page transition-transform duration-100 active:scale-[0.97]"
+            >
+              Run the parity checks yourself <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
           </div>
-          <Link
-            to="/how-it-works"
-            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-ink underline-offset-4 hover:underline"
+          <ol className="relative">
+            <span aria-hidden className="absolute top-3 bottom-3 left-[7px] w-px bg-rule-strong" />
+            {LINEAGE.map((s, i) => (
+              <li key={s.step} className="relative flex gap-5 pb-6 last:pb-0">
+                <span
+                  aria-hidden
+                  className={`relative mt-1.5 h-[15px] w-[15px] shrink-0 rounded-full border-2 ${
+                    i === LINEAGE.length - 1 ? "border-ink bg-ink" : "border-rule-strong bg-page"
+                  }`}
+                />
+                <span>
+                  <span className="block font-semibold text-ink">{s.step}</span>
+                  <span className="block text-sm text-ink-3">{s.note}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="who-h"
+        className="mt-20 flex flex-col gap-6 rounded-lg bg-surface p-6 sm:p-8 md:flex-row md:items-center md:justify-between"
+      >
+        <div>
+          <h2 id="who-h" className="font-condensed text-3xl text-ink">
+            Made by Aadharsh Arunn
+          </h2>
+          <p className="mt-2 max-w-xl text-ink-2">
+            Computer Systems Engineering at Arizona State University, graduating May 2027. I build
+            tools that test and speed up AI coding agents, and I'm looking for full-time roles from
+            summer 2027.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <a
+            href={PROFILE_URL}
+            className="inline-flex min-h-11 items-center gap-2 rounded-sm bg-ink px-4 py-2 text-sm font-semibold text-page transition-transform duration-100 active:scale-[0.97]"
           >
-            How it works <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
+            More about me <ArrowUpRight className="h-4 w-4" aria-hidden />
+          </a>
+          <a
+            href={REPO_URL}
+            className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-rule-strong px-4 py-2 text-sm font-semibold text-ink hover:bg-page"
+          >
+            The code <ArrowUpRight className="h-4 w-4" aria-hidden />
+          </a>
         </div>
       </section>
     </main>

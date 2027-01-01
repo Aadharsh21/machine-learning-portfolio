@@ -334,3 +334,53 @@
     }
   }
 }
+
+/* Home page entrances: a masked line rise, a fade-up and a strike-through drawn left to right. */
+@layer components {
+  .reveal-line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.06em;
+  }
+  span.reveal-line {
+    display: inline-block;
+    vertical-align: bottom;
+  }
+  h1 .reveal-line {
+    display: block;
+  }
+  .reveal-line > span {
+    display: inline-block;
+    animation: line-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .rise {
+    animation: fade-rise 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .strike {
+    transform-origin: left center;
+    animation: strike-draw 420ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+}
+@keyframes line-rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+@keyframes fade-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes strike-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-line > span,
+  .rise,
+  .strike {
+    animation: none;
+  }
+}

@@ -1,9 +1,9 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Github, Menu, X } from "lucide-react";
+import { ArrowUpRight, Github, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { REPO_URL } from "@/lib/engine";
 import { warmEngine } from "@/lib/warm";
-import { PROJECTS } from "@/lib/site";
+import { PROFILE_URL, PROJECTS } from "@/lib/site";
 import { ACCENT_BG } from "./accent";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -40,6 +40,10 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
       <a href={REPO_URL} className={linkCls} target="_blank" rel="noreferrer">
         <Github className="h-4 w-4" aria-hidden />
         Code
+      </a>
+      <a href={PROFILE_URL} className={linkCls}>
+        About me
+        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
       </a>
     </>
   );

@@ -87,6 +87,9 @@ export const PROJECTS: ProjectInfo[] = [
   },
 ];
 
+/** Aadharsh's main site. */
+export const PROFILE_URL = "https://aadharsh.vercel.app";
+
 export const pageTitle = (t: string) => `${t} · Aadharsh Arunn`;
 
 /** The published site, for canonical links and social cards. */
